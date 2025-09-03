@@ -1,0 +1,498 @@
+{
+  "name": "Disaster Response Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "trigger": [
+          "app_mention"
+        ],
+        "channelId": {
+          "__rl": true,
+          "value": "C09DKSMP3J5",
+          "mode": "list",
+          "cachedResultName": "all-chi-co"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.slackTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b0021fb2-3673-40ea-b119-9c51222842dc",
+      "name": "Slack Trigger",
+      "webhookId": "f9891816-7f71-41e0-ab7d-096c1fb93015",
+      "credentials": {
+        "slackApi": {
+          "id": "T8dkBnbf17JqN1TL",
+          "name": "n8n-class-cred"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        208
+      ],
+      "id": "9a8f659a-c7d6-4856-b02d-c6b306e25c15",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "U4iKk5Ed966Isy6F",
+          "name": "mango"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.user }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        208
+      ],
+      "id": "dd9f6fd9-43f1-44fd-aa5a-fe895fa3578f",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "0qXKo6cZGm0e2D3g",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "This tool returns the geolocation of user based on provided IP address ",
+        "workflowId": {
+          "__rl": true,
+          "value": "A5mk81ih8YvAjFIb",
+          "mode": "list",
+          "cachedResultName": "geolocation"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ip": "136.41.224.92"
+          },
+          "matchingColumns": [
+            "ip"
+          ],
+          "schema": [
+            {
+              "id": "ip",
+              "displayName": "ip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        368,
+        208
+      ],
+      "id": "b670cb1f-729a-4cc9-bf65-10e8752c3388",
+      "name": "Geolocation tool"
+    },
+    {
+      "parameters": {
+        "description": "Call this tool to get Disaster related information from relevant RSS feeds. ",
+        "workflowId": {
+          "__rl": true,
+          "value": "y2PcpqB03rxQ4vZr",
+          "mode": "list",
+          "cachedResultName": "Diaster Newsfeed"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        464,
+        304
+      ],
+      "id": "0ffb2d27-a3e5-4544-9fe9-3d2c252323be",
+      "name": "Diaster newsfeed tool"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"state\": \"California\",\n\t\"city\": \"Los Angeles\",\n    \"response\": \"The response from the AI\"\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        576,
+        400
+      ],
+      "id": "cd471cb6-5d1a-48e7-b87f-8f090d0cd173",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        512,
+        480
+      ],
+      "id": "55bfa091-8ac7-4b46-b693-1c65fe008418",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "U4iKk5Ed966Isy6F",
+          "name": "mango"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a helpful assistant who is an expert in Disaster Response and Recovery. When you receive a message, use the configured tools to get metadata from disaster-related RSS feeds and location data as context. Summarize the data retrieved from the tools and provide that as a response."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "3ab76268-0c71-4848-853b-165b740e3550",
+      "name": "Disaster News Agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Locale: {{$json.output.city}}, {{ $json.output.state }}\nDisaster Notification Summary: {{ $json.output.response }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "81073325-d1ad-4f63-9ffc-5a7744a43b69",
+      "name": "Local News Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        784,
+        192
+      ],
+      "id": "acdd227d-9c74-4a04-8416-990a7537dbb0",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "U4iKk5Ed966Isy6F",
+          "name": "mango"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Slack Trigger').item.json.user }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        928,
+        192
+      ],
+      "id": "ce55b4ac-32ca-4410-8bee-930d0522c315",
+      "name": "Postgres Chat Memory1",
+      "credentials": {
+        "postgres": {
+          "id": "0qXKo6cZGm0e2D3g",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://gnews.io/api/v4/search?",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "=\"{{ $json.output.city }}, {{ $json.output.state }}\""
+            },
+            {
+              "name": "apikey",
+              "value": "fe438965de72a85178d69a7262ca864a"
+            },
+            {
+              "name": "max",
+              "value": "10"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1072,
+        208
+      ],
+      "id": "deb9d7f2-8f3d-408e-ac59-037d9ca283b4",
+      "name": "GNews Tool"
+    },
+    {
+      "parameters": {
+        "format": "imperial",
+        "cityName": "={{ $json.output.city }}, {{ $json.output.state }}"
+      },
+      "type": "n8n-nodes-base.openWeatherMapTool",
+      "typeVersion": 1,
+      "position": [
+        1216,
+        208
+      ],
+      "id": "a5dba6d5-3c9e-401b-a727-73d41f38f415",
+      "name": "OpenWeatherMap",
+      "credentials": {
+        "openWeatherMapApi": {
+          "id": "lWu0A2ROuWkS4iHy",
+          "name": "n8n class"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C09DKSMP3J5",
+          "mode": "list",
+          "cachedResultName": "all-chi-co"
+        },
+        "text": "={{ $json.output }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1152,
+        0
+      ],
+      "id": "9083257f-b908-448b-9bc9-5d3a6221e80a",
+      "name": "Send a message",
+      "webhookId": "1442b631-05e2-4ed6-a506-73770dd83875",
+      "credentials": {
+        "slackApi": {
+          "id": "T8dkBnbf17JqN1TL",
+          "name": "n8n-class-cred"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Slack Trigger": {
+      "main": [
+        [
+          {
+            "node": "Disaster News Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Disaster News Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Disaster News Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Geolocation tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Disaster News Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Diaster newsfeed tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Disaster News Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Disaster News Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Disaster News Agent": {
+      "main": [
+        [
+          {
+            "node": "Local News Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Local News Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "Local News Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GNews Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Local News Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenWeatherMap": {
+      "ai_tool": [
+        [
+          {
+            "node": "Local News Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Local News Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "02059e03-62c1-4023-bf17-c8cc0f1d9cc6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ca04fa5f719467dd1a1b9664390f9b88697b1f833000098abb7c263847e71861"
+  },
+  "id": "KW6HHSVW04h96VEF",
+  "tags": []
+}
